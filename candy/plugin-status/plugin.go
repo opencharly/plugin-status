@@ -37,8 +37,6 @@ import (
 //go:embed schema/*.cue
 var schemaFS embed.FS
 
-// calver is this plugin candy's CalVer identity (matches charly.yml version:).
-
 // NewProvider returns the status provider.
 func NewProvider() pb.ProviderServer { return &provider{} }
 
@@ -49,7 +47,8 @@ func NewProvider() pb.ProviderServer { return &provider{} }
 // NO schema-less plugin, the schema is the uniform surface every plugin presents even where a
 // capability's authored input is its pass-through CLI grammar, never a `plugin_input` envelope.
 func NewMeta() pb.PluginMetaServer {
-	return sdk.NewMeta([]sdk.ProvidedCapability{{Class: "command", Word: "status"}},
+	return sdk.NewMeta(
+		[]sdk.ProvidedCapability{{Class: "command", Word: "status"}},
 		schemaFS)
 }
 
