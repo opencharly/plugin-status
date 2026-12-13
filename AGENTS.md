@@ -3,8 +3,8 @@
 Standalone plugin repo for the externalized `charly status` command
 (`command:status`). The plugin is a Go module at `candy/plugin-status/` (module
 path `github.com/opencharly/plugin-status/candy/plugin-status`); the root
-`charly.yml` only declares `discover: candy` so the repo is a project and its
-candy is scanned.
+`charly.yml` declares `discover: candy`, so the repo is a project and
+its candy is scanned, and in `plugin:` the plugins its documents use.
 
 Canonical files:
 
