@@ -36,7 +36,7 @@ charly status <name> --json
   `nested_tree.go` (declared-tree pre-resolution), `overlay.go` (the pure overlay
   fold), `render.go` (output), `provider.go` / `plugin.go`,
   `schema/status.cue`, `cmd/serve/main.go`.
-- `charly.yml` — the root project manifest (`discover: candy`).
+- `charly.yml` — the root project manifest (`discover: candy`, `plugin:`).
 - `.github/workflows/tag-on-merge.yml` — the CalVer tag at every merge commit.
 
 ## Related
