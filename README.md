@@ -1,48 +1,33 @@
 # plugin-status
 
-Runtime status for OpenCharly — the externalized `charly status` command.
+The command `charly status`: which deployments there are, and in what state each one is.
 
-The plugin owns the command end to end: the Kong grammar, the declared-nested-tree
-pre-resolution, the pure nested-deployment overlay fold, and the render output
-(table / detail / JSON, `--all`, `--nested`). It is a **compiled-in** command
-plugin because its `Invoke(OpRun)` needs the in-proc reverse channel to reach
-`verb:status-fanout` — the live collection engine in the sibling
-`plugin-substrate` that fans out across every deployment substrate
-(pod/vm/kubernetes/local) and probes live tools. The out-of-process
-`CliMain` path has no reverse channel.
-
-The plugin also serves `sdk.OpStatusCollect` — the programmatic status-collection
-API (distinct from the lifecycle `OpStatus` a substrate plugin serves).
-
-## What it provides
-
-| Capability | Surface |
-|---|---|
-| `command:status` | the `charly status` CLI — table / detail / JSON, `--all`, `--nested` |
-| `OpStatusCollect` | the programmatic status-collection API over `InvokeProvider(class:command, word:status, op:status-collect)` |
-
-## How to use it
-
-```bash
-charly status
-charly status --all
-charly status --nested
-charly status <name> --json
+```console
+$ charly status
+NAME       KIND    STATE    REVISION      MESSAGE
+photos     volume  running  -             
+shop       pod     running  1f0c6a9b2d47  up 3 minutes
+shop.db    pod     stopped  1f0c6a9b2d47  
 ```
 
-## Layout
+## Ask for the state
 
-- `candy/plugin-status/` — the plugin module: `command.go` (the Kong grammar),
-  `nested_tree.go` (declared-tree pre-resolution), `overlay.go` (the pure overlay
-  fold), `render.go` (output), `provider.go` / `plugin.go`,
-  `schema/status.cue`, `cmd/serve/main.go`.
-- `charly.yml` — the root project manifest (`discover: candy`, `plugin:`).
-- `.github/workflows/tag-on-merge.yml` — the CalVer tag at every merge commit.
+- `charly status` shows every deployment that the project you are in writes, and every one that this machine's local
+  document writes. Outside a project, it shows those of the machine alone.
+- `charly status shop shop.db` shows these two. A deployment written inside another is named by both, with a dot.
+- `charly status --format json` prints a list with an entry for each: its `name`, its `kind` if core knows it, and under
+  `status` the whole answer of its driver, or under `error` why there is none.
 
-## Related
+- An instance, a deployment that is `from:` another one, also has a copy of each deployment written inside that one. The
+  documents do not write these copies, so the list leaves them out. Name one to see it: `charly status shop-2.db`.
 
-- Owning skill: `/charly-core:charly-status` — the `charly status` surface,
-  projected from this candy's own `skill:` entity; the body is
-  `.agents/skills/charly-status/SKILL.md`.
-- `/charly-internals:plugin` — the plugin/provider model.
-- [`opencharly/charly`](https://github.com/opencharly/charly) — the charly CLI.
+## Read the answer
+
+| Column | What it says |
+|---|---|
+| `STATE` | `running`, `stopped`, `absent` (a document writes it, and nothing of it is on the machine), `failed` or `paused` |
+| `REVISION` | the start of the digest of what it was last brought to life from; `(admitted …)` is a newer one that is checked and not in use yet |
+| `MESSAGE` | what the driver adds, its first line; `--format json` has all of it |
+
+A deployment that gives no answer is shown with `-`. The reason is on stderr, the others are shown all the same, and
+the exit status is 1. A deployment that is stopped or failed has given its answer: the exit status is 0.
