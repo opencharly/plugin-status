@@ -6,9 +6,12 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"slices"
 	"strings"
 	"testing"
 
+	"github.com/opencharly/plugin-status/params"
+	"github.com/opencharly/sdk"
 	"github.com/opencharly/sdk/plugintest"
 	"github.com/opencharly/spec/callerror"
 	pb "github.com/opencharly/spec/proto"
@@ -271,5 +274,23 @@ func TestDeploymentsThatCannotBeReadAreAnError(t *testing.T) {
 				t.Errorf("printed %q, stderr %q, exit status %d", stdout, stderr, exit)
 			}
 		})
+	}
+}
+
+// TestADeploymentWordWithAPlainValueNamesNoDeployment: `driver: {pod: podman}` selects a driver, and core is not asked
+// about a deployment of that name.
+func TestADeploymentWordWithAPlainValueNamesNoDeployment(t *testing.T) {
+	entries := map[string]any{"driver": map[string]any{"pod": "podman"}, "web": map[string]any{"pod": map[string]any{}}}
+	if names := written("", entries); !slices.Equal(names, []spec.Ref{"web"}) {
+		t.Errorf("got %q, want only web", names)
+	}
+}
+
+// TestWithoutAWayToCoreNothingIsShown: the command ends with the reason, and prints no table.
+func TestWithoutAWayToCoreNothingIsShown(t *testing.T) {
+	var out strings.Builder
+	err := show(t.Context(), sdk.Command{Stdout: &out}, params.StatusArgument{Deployment: []spec.Ref{"web"}})
+	if err == nil || out.Len() != 0 {
+		t.Errorf("got %v and %q, want an error alone", err, &out)
 	}
 }
